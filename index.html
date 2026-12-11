@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حساباتي على السوشال ميديا</title>
+<meta name="description" content="جميع حساباتي على مواقع التواصل الاجتماعي في مكان واحد">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d17; --bg2:#12162a; --card:rgba(255,255,255,.06); --card-b:rgba(255,255,255,.12);
+    --text:#f1f3ff; --muted:#9aa3c7; --accent:#7c5cff; --accent2:#00d4ff;
+  }
+  html.light{
+    --bg:#f2f4fb; --bg2:#e6eaf8; --card:rgba(255,255,255,.75); --card-b:rgba(20,30,80,.1);
+    --text:#14183a; --muted:#5b6392;
+  }
+  *{box-sizing:border-box}
+  body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s}
+  .blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.45;z-index:0;pointer-events:none;animation:float 18s ease-in-out infinite}
+  .b1{width:420px;height:420px;background:#7c5cff;top:-120px;right:-100px}
+  .b2{width:380px;height:380px;background:#00d4ff;bottom:-120px;left:-100px;animation-delay:-6s}
+  .b3{width:300px;height:300px;background:#ff3d81;top:45%;left:40%;opacity:.22;animation-delay:-12s}
+  html.light .blob{opacity:.25}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-50px) scale(1.15)}}
+  .wrap{position:relative;z-index:1}
+
+  .glass{background:var(--card);border:1px solid var(--card-b);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+
+  .avatar-ring{background:conic-gradient(from 0deg,#7c5cff,#00d4ff,#ff3d81,#ffb400,#7c5cff);animation:spin 6s linear infinite;padding:4px;border-radius:50%}
+  .avatar-ring>div{background:var(--bg2);border-radius:50%}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .avatar-ring>div{animation:spin 6s linear infinite reverse}
+
+  .grad-text{background:linear-gradient(90deg,var(--accent),var(--accent2),#ff3d81);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 5s linear infinite}
+  @keyframes shine{to{background-position:200% center}}
+
+  .tab{padding:.5rem 1.1rem;border-radius:999px;font-weight:600;font-size:.9rem;white-space:nowrap;border:1px solid var(--card-b);background:var(--card);color:var(--muted);cursor:pointer;transition:.25s}
+  .tab:hover{color:var(--text);transform:translateY(-2px)}
+  .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 8px 24px -8px var(--accent)}
+
+  .card{--c:#7c5cff;position:relative;display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;border-radius:1.25rem;overflow:hidden;cursor:pointer;
+    transition:transform .25s ease,box-shadow .3s,border-color .3s;transform-style:preserve-3d;text-decoration:none;color:inherit;
+    animation:pop .6s both}
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+  .card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),var(--c),transparent 60%);opacity:0;transition:opacity .3s;z-index:0}
+  .card:hover{border-color:var(--c);box-shadow:0 18px 40px -16px var(--c)}
+  .card:hover::before{opacity:.22}
+  .card>*{position:relative;z-index:1}
+  .ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--c);flex-shrink:0;box-shadow:0 8px 20px -6px var(--c);transition:transform .3s}
+  .card:hover .ico{transform:rotate(-8deg) scale(1.1)}
+  .ico img{width:28px;height:28px;filter:brightness(0) invert(1)}
+  .ico span{font-weight:900;color:#fff;font-size:1.3rem}
+  .arrow{margin-right:auto;opacity:0;transform:translateX(10px);transition:.3s;color:var(--c)}
+  html[dir=rtl] .arrow{transform:translateX(10px) scaleX(-1)}
+  .card:hover .arrow{opacity:1;transform:translateX(0) scaleX(-1)}
+  .card.empty{border-style:dashed;opacity:.75}
+  .card.empty .ico{filter:grayscale(.85);box-shadow:none}
+  .card.empty:hover .ico{filter:grayscale(0)}
+  .badge{font-size:.7rem;padding:.1rem .55rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--card-b);color:var(--muted)}
+  .badge.on{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.35)}
+  .mini{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--card-b);color:var(--muted);transition:.2s;flex-shrink:0}
+  .mini:hover{color:#fff;background:var(--c);border-color:var(--c)}
+
+  .iconbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;transition:.25s;color:var(--text)}
+  .iconbtn:hover{transform:translateY(-3px) rotate(-6deg);border-color:var(--accent)}
+
+  #toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,120px);background:#1b1f3a;color:#fff;padding:.8rem 1.4rem;border-radius:14px;z-index:50;
+    box-shadow:0 12px 30px -8px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,1.4,.4,1);border:1px solid rgba(255,255,255,.15);font-weight:600;max-width:92vw;text-align:center}
+  #toast.show{transform:translate(-50%,0)}
+  input[type=search]::-webkit-search-cancel-button{display:none}
+  .scroll-x{scrollbar-width:none}.scroll-x::-webkit-scrollbar{display:none}
+
+  /* modal */
+  #modal{position:fixed;inset:0;background:rgba(5,7,15,.7);backdrop-filter:blur(6px);display:none;place-items:center;z-index:40;padding:1rem}
+  #modal.open{display:grid}
+  #modal .box{animation:pop .35s both;max-width:520px;width:100%}
+  code.k{background:rgba(124,92,255,.18);padding:.1rem .45rem;border-radius:6px;font-size:.85em;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div class="wrap max-w-5xl mx-auto px-4 py-8 sm:py-12">
+
+  <!-- Top bar -->
+  <div class="flex justify-between items-center mb-8">
+    <button id="helpBtn" class="iconbtn glass" title="كيف أضيف روابطي؟" aria-label="مساعدة">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+    </button>
+    <div class="flex gap-2">
+      <button id="shareBtn" class="iconbtn glass" title="مشاركة الصفحة" aria-label="مشاركة">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </button>
+      <button id="themeBtn" class="iconbtn glass" title="تبديل الوضع" aria-label="الوضع">
+        <svg id="themeIcon" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <header class="text-center mb-10" style="animation:pop .8s both">
+    <div class="avatar-ring w-32 h-32 mx-auto mb-5">
+      <div class="w-full h-full grid place-items-center text-5xl font-black grad-text" id="avatar">A</div>
+    </div>
+    <h1 class="text-3xl sm:text-5xl font-black grad-text" id="name">اسمك هنا</h1>
+    <p class="mt-2 text-lg" style="color:var(--muted)" id="bio">نبذة قصيرة عنك — تابعني على جميع المنصات</p>
+    <div class="flex justify-center gap-3 mt-5 flex-wrap">
+      <div class="glass rounded-2xl px-5 py-2"><span class="text-2xl font-black grad-text" id="statTotal">0</span><span class="text-sm mr-2" style="color:var(--muted)">منصة</span></div>
+      <div class="glass rounded-2xl px-5 py-2"><span class="text-2xl font-black text-green-500" id="statActive">0</span><span class="text-sm mr-2" style="color:var(--muted)">حساب مفعّل</span></div>
+    </div>
+  </header>
+
+  <!-- Controls -->
+  <div class="glass rounded-3xl p-4 mb-6">
+    <div class="relative mb-4">
+      <svg class="absolute top-1/2 -translate-y-1/2 right-4" style="color:var(--muted)" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="search" type="search" placeholder="ابحث عن منصة..." autocomplete="off"
+        class="w-full rounded-2xl py-3 pr-12 pl-4 outline-none border focus:border-[var(--accent)] transition"
+        style="background:var(--card);border-color:var(--card-b);color:var(--text)">
+    </div>
+    <div class="flex items-center gap-3 justify-between flex-wrap">
+      <div id="tabs" class="flex gap-2 overflow-x-auto scroll-x pb-1"></div>
+      <label class="flex items-center gap-2 cursor-pointer select-none text-sm font-semibold" style="color:var(--muted)">
+        <input id="onlyActive" type="checkbox" class="w-4 h-4 accent-[#7c5cff]"> إظهار المفعّلة فقط
+      </label>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <main id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></main>
+  <div id="none" class="hidden text-center py-16" style="color:var(--muted)">
+    <div class="text-5xl mb-3">🔍</div>لا توجد نتائج مطابقة
+  </div>
+
+  <footer class="text-center mt-14 text-sm" style="color:var(--muted)">
+    صُنع بـ <span class="text-pink-500">♥</span> — <span id="year"></span>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<!-- Help modal -->
+<div id="modal">
+  <div class="box glass rounded-3xl p-6" style="background:var(--bg2)">
+    <h3 class="text-xl font-black mb-3 grad-text">كيف أضيف روابط حساباتي؟</h3>
+    <ol class="list-decimal pr-5 space-y-2 text-sm leading-7" style="color:var(--text)">
+      <li>افتح ملف <code class="k">index.html</code> بأي محرر نصوص.</li>
+      <li>ابحث عن قسم <code class="k">PROFILE</code> وعدّل اسمك ونبذتك.</li>
+      <li>ابحث عن <code class="k">const PLATFORMS</code> وضع رابطك داخل <code class="k">url: ""</code> لكل منصة، مثال:
+        <br><code class="k">url: "https://instagram.com/username"</code></li>
+      <li>احفظ الملف وحدّث الصفحة. المنصات الفارغة تظهر بحدود متقطعة ولا تُفتح.</li>
+    </ol>
+    <button id="closeModal" class="mt-5 w-full py-3 rounded-2xl font-bold text-white" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">فهمت</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ✏️ عدّل هنا: بياناتك الشخصية
+   ========================================================= */
+const PROFILE = {
+  name: "الرفاعي",
+  bio:  "نبذة قصيرة عنك — تابعني على جميع المنصات",
+  // الحرف الذي يظهر داخل الدائرة (اتركه فارغًا ليؤخذ أول حرف من الاسم)
+  letter: ""
+};
+
+/* =========================================================
+   ✏️ عدّل هنا: ضع رابط كل حساب داخل url: ""
+   اترك الرابط فارغًا "" للحسابات التي لا تملكها
+   ========================================================= */
+const PLATFORMS = [
+  // ---------- تواصل اجتماعي ----------
+  { id:"instagram", name:"Instagram",  ar:"إنستغرام",  cat:"social", color:"#E4405F", icon:"instagram", url:"" },
+  { id:"facebook",  name:"Facebook",   ar:"فيسبوك",    cat:"social", color:"#1877F2", icon:"facebook",  url:"https://www.facebook.com/share/19oizZvGKm/" },
+  { id:"x",         name:"X (Twitter)",ar:"إكس / تويتر",cat:"social", color:"#000000", icon:"x",         url:"" },
+  { id:"threads",   name:"Threads",    ar:"ثريدز",     cat:"social", color:"#101010", icon:"threads",   url:"" },
+  { id:"tiktok",    name:"TikTok",     ar:"تيك توك",   cat:"social", color:"#FF0050", icon:"tiktok",    url:"" },
+  { id:"snapchat",  name:"Snapchat",   ar:"سناب شات",  cat:"social", color:"#FFC700", icon:"snapchat",  url:"" },
+  { id:"pinterest", name:"Pinterest",  ar:"بنترست",    cat:"social", color:"#E60023", icon:"pinterest", url:"" },
+  { id:"reddit",    name:"Reddit",     ar:"ريديت",     cat:"social", color:"#FF4500", icon:"reddit",    url:"" },
+  { id:"tumblr",    name:"Tumblr",     ar:"تمبلر",     cat:"social", color:"#36465D", icon:"tumblr",    url:"" },
+  { id:"quora",     name:"Quora",      ar:"كورا",      cat:"social", color:"#B92B27", icon:"quora",     url:"" },
+
+  // ---------- مراسلة ----------
+  { id:"whatsapp",  name:"WhatsApp",   ar:"واتساب",    cat:"chat",   color:"#25D366", icon:"whatsapp",  url:"" },
+  { id:"telegram",  name:"Telegram",   ar:"تيليجرام",  cat:"chat",   color:"#26A5E4", icon:"telegram",  url:"" },
+  { id:"discord",   name:"Discord",    ar:"ديسكورد",   cat:"chat",   color:"#5865F2", icon:"discord",   url:"" },
+  { id:"signal",    name:"Signal",     ar:"سيجنال",    cat:"chat",   color:"#3A76F0", icon:"signal",    url:"" },
+  { id:"messenger", name:"Messenger",  ar:"ماسنجر",    cat:"chat",   color:"#00B2FF", icon:"messenger", url:"" },
+  { id:"viber",     name:"Viber",      ar:"فايبر",     cat:"chat",   color:"#7360F2", icon:"viber",     url:"" },
+  { id:"line",      name:"LINE",       ar:"لاين",      cat:"chat",   color:"#00C300", icon:"line",      url:"" },
+  { id:"wechat",    name:"WeChat",     ar:"وي شات",    cat:"chat",   color:"#07C160", icon:"wechat",    url:"" },
+  { id:"skype",     name:"Skype",      ar:"سكايب",     cat:"chat",   color:"#00AFF0", icon:"skype",     url:"" },
+
+  // ---------- فيديو وبث ----------
+  { id:"youtube",   name:"YouTube",    ar:"يوتيوب",    cat:"video",  color:"#FF0000", icon:"youtube",   url:"" },
+  { id:"twitch",    name:"Twitch",     ar:"تويتش",     cat:"video",  color:"#9146FF", icon:"twitch",    url:"" },
+  { id:"kick",      name:"Kick",       ar:"كيك",       cat:"video",  color:"#53FC18", icon:"kick",      url:"" },
+  { id:"vimeo",     name:"Vimeo",      ar:"فيميو",     cat:"video",  color:"#1AB7EA", icon:"vimeo",     url:"" },
+
+  // ---------- مهني وإبداع ----------
+  { id:"linkedin",  name:"LinkedIn",   ar:"لينكد إن",  cat:"work",   color:"#0A66C2", icon:"linkedin",  url:"" },
+  { id:"github",    name:"GitHub",     ar:"جيت هب",    cat:"work",   color:"#24292F", icon:"github",    url:"" },
+  { id:"behance",   name:"Behance",    ar:"بيهانس",    cat:"work",   color:"#1769FF", icon:"behance",   url:"" },
+  { id:"dribbble",  name:"Dribbble",   ar:"دريبل",     cat:"work",   color:"#EA4C89", icon:"dribbble",  url:"" },
+  { id:"medium",    name:"Medium",     ar:"ميديوم",    cat:"work",   color:"#12100E", icon:"medium",    url:"" },
+  { id:"patreon",   name:"Patreon",    ar:"باتريون",   cat:"work",   color:"#FF424D", icon:"patreon",   url:"" },
+
+  // ---------- موسيقى ----------
+  { id:"spotify",   name:"Spotify",    ar:"سبوتيفاي",  cat:"music",  color:"#1DB954", icon:"spotify",   url:"" },
+  { id:"soundcloud",name:"SoundCloud", ar:"ساوند كلاود",cat:"music", color:"#FF5500", icon:"soundcloud",url:"" },
+  { id:"applemusic",name:"Apple Music",ar:"آبل ميوزك", cat:"music",  color:"#FA243C", icon:"applemusic",url:"" },
+  { id:"anghami",   name:"Anghami",    ar:"أنغامي",    cat:"music",  color:"#8E24AA", icon:"", letter:"أ", url:"" },
+
+  // ---------- أخرى ----------
+  { id:"email",     name:"Email",      ar:"البريد الإلكتروني", cat:"other", color:"#EA4335", icon:"gmail", url:"" },   // مثال: mailto:you@email.com
+  { id:"website",   name:"Website",    ar:"موقعي الشخصي", cat:"other", color:"#7C5CFF", icon:"", letter:"🌐", url:"" },
+  { id:"paypal",    name:"PayPal",     ar:"باي بال",   cat:"other",  color:"#003087", icon:"paypal",    url:"" },
+  { id:"buymeacoffee",name:"Buy Me a Coffee",ar:"اشترِ لي قهوة",cat:"other",color:"#FFDD00",icon:"buymeacoffee",url:"" }
+];
+
+const CATEGORIES = {
+  all:"الكل", social:"تواصل اجتماعي", chat:"مراسلة", video:"فيديو وبث",
+  work:"مهني وإبداع", music:"موسيقى", other:"أخرى"
+};
+
+/* =========================================================
+   ⚙️ الكود البرمجي (لا تحتاج لتعديله)
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const grid = $('#grid'), tabs = $('#tabs');
+let activeCat = 'all', query = '', onlyActive = false;
+
+const ICON_CDN = "https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/";
+const isActive = p => p.url && p.url.trim() !== '';
+const normalize = u => /^(https?:|mailto:|tel:)/i.test(u) ? u : 'https://' + u;
+
+// Profile
+$('#name').textContent = PROFILE.name;
+$('#bio').textContent = PROFILE.bio;
+$('#avatar').textContent = PROFILE.letter || PROFILE.name.trim().charAt(0) || 'A';
+document.title = PROFILE.name + ' | حساباتي';
+$('#year').textContent = new Date().getFullYear();
+
+// Tabs
+function renderTabs(){
+  tabs.innerHTML = '';
+  Object.entries(CATEGORIES).forEach(([k,v])=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (k===activeCat?' active':'');
+    b.textContent = v;
+    b.onclick = ()=>{ activeCat = k; renderTabs(); render(); };
+    tabs.appendChild(b);
+  });
+}
+
+// Cards
+function render(){
+  grid.innerHTML = '';
+  const q = query.trim().toLowerCase();
+  const list = PLATFORMS.filter(p =>
+    (activeCat==='all' || p.cat===activeCat) &&
+    (!onlyActive || isActive(p)) &&
+    (!q || p.name.toLowerCase().includes(q) || p.ar.includes(q))
+  );
+  // المفعّلة أولاً
+  list.sort((a,b)=> isActive(b)-isActive(a));
+
+  list.forEach((p,i)=>{
+    const active = isActive(p);
+    const el = document.createElement(active ? 'a' : 'div');
+    el.className = 'card glass' + (active ? '' : ' empty');
+    el.style.setProperty('--c', p.color);
+    el.style.animationDelay = (i*40)+'ms';
+    if(active){ el.href = normalize(p.url); el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+
+    const iconHTML = p.icon
+      ? `<img src="${ICON_CDN}${p.icon}.svg" alt="${p.name}" loading="lazy" onerror="this.outerHTML='<span>${p.name[0]}</span>'">`
+      : `<span>${p.letter||p.name[0]}</span>`;
+
+    el.innerHTML = `
+      <div class="ico">${iconHTML}</div>
+      <div class="min-w-0">
+        <div class="font-bold text-lg leading-tight truncate">${p.ar}</div>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-xs" style="color:var(--muted);direction:ltr">${p.name}</span>
+          <span class="badge ${active?'on':''}">${active?'مفعّل':'غير مضاف'}</span>
+        </div>
+      </div>
+      ${active ? `
+        <button class="mini copy" title="نسخ الرابط" aria-label="نسخ الرابط">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+        <svg class="arrow" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      ` : ''}`;
+
+    // Copy
+    const copy = el.querySelector('.copy');
+    if(copy) copy.addEventListener('click', e=>{
+      e.preventDefault(); e.stopPropagation();
+      copyText(normalize(p.url)); toast(`تم نسخ رابط ${p.ar} ✅`);
+    });
+
+    // Empty click
+    if(!active) el.addEventListener('click', ()=> toast(`لم يتم إضافة رابط ${p.ar} بعد`));
+
+    // Glow + tilt
+    el.addEventListener('mousemove', e=>{
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      el.style.setProperty('--mx', x+'px'); el.style.setProperty('--my', y+'px');
+      const rx = ((y/r.height)-.5)*-8, ry = ((x/r.width)-.5)*8;
+      el.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    });
+    el.addEventListener('mouseleave', ()=>{ el.style.transform=''; });
+
+    grid.appendChild(el);
+  });
+
+  $('#none').classList.toggle('hidden', list.length>0);
+  $('#statTotal').textContent = PLATFORMS.length;
+  $('#statActive').textContent = PLATFORMS.filter(isActive).length;
+}
+
+// Helpers
+let tt;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function copyText(txt){
+  if(navigator.clipboard) return navigator.clipboard.writeText(txt).catch(()=>fallback(txt));
+  fallback(txt);
+}
+function fallback(txt){
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+  ta.select(); try{document.execCommand('copy')}catch(e){} ta.remove();
+}
+
+// Events
+$('#search').addEventListener('input', e=>{ query = e.target.value; render(); });
+$('#onlyActive').addEventListener('change', e=>{ onlyActive = e.target.checked; render(); });
+
+$('#shareBtn').onclick = async ()=>{
+  const data = { title: PROFILE.name, text: PROFILE.bio, url: location.href };
+  if(navigator.share){ try{ await navigator.share(data); }catch(e){} }
+  else { copyText(location.href); toast('تم نسخ رابط الصفحة ✅'); }
+};
+
+$('#helpBtn').onclick = ()=> $('#modal').classList.add('open');
+$('#closeModal').onclick = ()=> $('#modal').classList.remove('open');
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') e.target.classList.remove('open'); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') $('#modal').classList.remove('open');
+  if(e.key==='/' && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); $('#search').focus(); }
+});
+
+// Theme
+const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const moon = '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>';
+function setTheme(light){
+  document.documentElement.classList.toggle('light', light);
+  $('#themeIcon').innerHTML = light ? moon : sun;
+  localStorage.setItem('theme', light ? 'light' : 'dark');
+}
+setTheme(localStorage.getItem('theme') === 'light');
+$('#themeBtn').onclick = ()=> setTheme(!document.documentElement.classList.contains('light'));
+
+renderTabs();
+render();
+</script>
+</body>
+</html>
